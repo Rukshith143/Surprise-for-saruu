@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Surprise for Saruuu</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@300;400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pink: #ff007f; /* Vibrant Pink */
+            --light-pink: #1a1a2e; /* Dark Blue Background */
+            --white: #16213e; /* Darker Blue Background */
+            --dark-pink: #e94560; /* Accent Pink */
+            --text-color: #e0e0e0; /* Light text color */
+            --shadow: rgba(0, 0, 0, 0.5);
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--light-pink), var(--white));
+            color: var(--text-color);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        #scene-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out;
+        }
+
+        #surprise-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            height: 100vh;
+            perspective: 1000px;
+            text-align: center;
+            padding: 20px;
+            box-sizing: border-box;
+            position: relative;
+            z-index: 10;
+        }
+
+        .surprise-box {
+            position: relative;
+            width: 250px;
+            height: 250px;
+            cursor: pointer;
+            transform-style: preserve-3d;
+            transition: transform 1s ease-in-out;
+        }
+
+        .surprise-box .lid {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: var(--dark-pink);
+            border-radius: 20px 20px 50% 50%;
+            transform-origin: bottom center;
+            transition: transform 1s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            z-index: 2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 10px 30px var(--shadow);
+        }
+
+        .surprise-box .lid:before, .surprise-box .lid:after {
+            content: '';
+            position: absolute;
+            width: 125px;
+            height: 125px;
+            background: var(--pink);
+            border-radius: 50%;
+            top: 50px;
+        }
+
+        .surprise-box .lid:before {
+            left: 0;
+            border-radius: 125px 0 0 125px;
+        }
+
+        .surprise-box .lid:after {
+            right: 0;
+            border-radius: 0 125px 125px 0;
+        }
+        
+        .surprise-box .box-bottom {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: var(--dark-pink);
+            border-radius: 50% 50% 20px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 10px 30px var(--shadow);
+        }
+
+        .surprise-box.open .lid {
+            transform: rotateX(-120deg) translateY(-100px) translateZ(-50px);
+            box-shadow: 0 50px 40px var(--shadow);
+        }
+
+        #name-reveal {
+            font-family: 'Pacifico', cursive;
+            font-size: 3rem;
+            color: var(--text-color);
+            text-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+            opacity: 0;
+            transform: translateY(20px) scale(0.8);
+            transition: opacity 0.8s ease-out 0.5s, transform 0.8s ease-out 0.5s;
+        }
+        
+        .surprise-box.open #name-reveal {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        #click-prompt {
+            margin-top: 30px;
+            font-size: 1.2rem;
+            color: var(--pink);
+            font-weight: bold;
+            animation: bounce 2s infinite;
+            transition: opacity 0.5s;
+        }
+
+        .surprise-box.open + #click-prompt {
+            opacity: 0;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0);
+            }
+            40% {
+                transform: translateY(-15px);
+            }
+            60% {
+                transform: translateY(-8px);
+            }
+        }
+        
+        #love-notes-container {
+            position: relative;
+            background: var(--light-pink);
+            padding: 100vh 10vw 5vh;
+            margin-top: -100vh;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 1s ease-in-out 1s, visibility 1s ease-in-out 1s;
+            z-index: 5;
+        }
+
+        #love-notes-container.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        #love-notes-container h2 {
+            text-align: center;
+            font-family: 'Pacifico', cursive;
+            font-size: 2.5rem;
+            color: var(--pink);
+            margin-bottom: 40px;
+        }
+
+        .note {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            padding: 15px 0;
+            border-bottom: 1px dashed var(--dark-pink);
+            text-align: center;
+        }
+        
+        .note:last-child {
+            border-bottom: none;
+        }
+
+        /* Responsive styles */
+        @media (max-width: 600px) {
+            .surprise-box {
+                width: 200px;
+                height: 200px;
+            }
+            .surprise-box .lid:before, .surprise-box .lid:after {
+                width: 100px;
+                height: 100px;
+                top: 40px;
+            }
+            .surprise-box .lid:before { border-radius: 100px 0 0 100px; }
+            .surprise-box .lid:after { border-radius: 0 100px 100px 0; }
+            #name-reveal { font-size: 2.5rem; }
+            #love-notes-container h2 { font-size: 2rem; }
+            .note { font-size: 1rem; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- This is the container for the 3D heart scene -->
+    <div id="scene-container"></div>
+
+    <!-- This is the main surprise box that users will see first -->
+    <div id="surprise-wrapper">
+        <div class="surprise-box" id="surprise-box">
+            <div class="lid"></div>
+            <div class="box-bottom">
+                <div id="name-reveal">Saruuu</div>
+            </div>
+        </div>
+        <p id="click-prompt">Click the heart box!</p>
+    </div>
+    
+    <!-- This section contains the scrollable love notes, hidden initially -->
+    <div id="love-notes-container">
+        <h2>A Few Words For You...</h2>
+        <div class="love-notes-content">
+            <p class="note">Na saruuu bangaraaaaam the day we met it was so memorable for me stilll and everything that you makes me feel happy and cherished always...</p>
+            <p class="note">I really love the way we spend each other and ne kopam, ne prema and ne concern pratidhi chachenthaaa istam epatiki ilane undali ani nen prati sari pray chesta.</p>
+            <p class="note">I know the thing we can't go against destiny or fate but neetho unte matram I'll be confident that i can win anything in this world coz uh always keep supporting me and push me.</p>
+            <p class="note">Our future just inspires me to work hard and be with you in every situation possible!</p>
+            <p class="note">Last ki em chepta ante whatever happens we'll stand for us and epudu neeku oka good friend la, well wisher la unta and I'll be the shoulder to rest your head and take you into my arms with all love💗</p>
+            <p class="note">And sometimes nen maybe baga over possesive unte don't just care for it coz naku ne meedha namakam leka kadhu i don't trust men and their thoughts and I don't like it when another guy be close to you..so inka tapadhu barinchuu haha.</p>
+            <p class="note">SO lastlyyy i wanna tell you I LOVEEEEEEE YOUUUUU SO MUCHHHHHHHH MY BANGARAMMMMMMM 💫</p>
+        </div>
+    </div>
+
+    <script>
+        // --- BASIC THREE.JS SETUP ---
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        const container = document.getElementById('scene-container');
+        
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        container.appendChild(renderer.domElement);
+
+        camera.position.z = 5;
+
+        // --- LIGHTING ---
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+        scene.add(ambientLight);
+        const pointLight = new THREE.PointLight(0xffffff, 0.9, 100);
+        pointLight.position.set(5, 5, 5);
+        scene.add(pointLight);
+
+        // --- 3D HEART GEOMETRY DEFINITION ---
+        const heartShape = new THREE.Shape();
+        const x = -2.5, y = -5;
+        heartShape.moveTo(x + 2.5, y + 2.5);
+        heartShape.bezierCurveTo(x + 2.5, y + 2.5, x + 2, y, x, y);
+        heartShape.bezierCurveTo(x - 3, y, x - 3, y + 3.5, x - 3, y + 3.5);
+        heartShape.bezierCurveTo(x - 3, y + 5.5, x - 1.5, y + 7.7, x + 2.5, y + 9.5);
+        heartShape.bezierCurveTo(x + 6, y + 7.7, x + 8, y + 5.5, x + 8, y + 3.5);
+        heartShape.bezierCurveTo(x + 8, y + 3.5, x + 8, y, x + 5, y);
+        heartShape.bezierCurveTo(x + 3.5, y, x + 2.5, y + 2.5, x + 2.5, y + 2.5);
+
+        const extrudeSettings = {
+            steps: 2,
+            depth: 1,
+            bevelEnabled: true,
+            bevelThickness: 0.5,
+            bevelSize: 0.5,
+            bevelOffset: 0,
+            bevelSegments: 5
+        };
+
+        const geometry = new THREE.ExtrudeGeometry(heartShape, extrudeSettings);
+        
+        // --- FOREGROUND HEART (PULSING) ---
+        const wireframeGeometry = new THREE.WireframeGeometry(geometry);
+        const lineMaterial = new THREE.LineBasicMaterial({
+            color: 0xff007f, // Vibrant pink
+            linewidth: 2, // Note: This property has limitations in WebGL
+        });
+        const heart = new THREE.LineSegments(wireframeGeometry, lineMaterial);
+
+        // Group to handle scaling of the central heart
+        const heartGroup = new THREE.Group();
+        heartGroup.scale.set(0.15, 0.15, 0.15);
+        heart.rotation.x = Math.PI;
+        heart.position.y = 0.5;
+        heartGroup.add(heart);
+        scene.add(heartGroup);
+        
+        // --- BACKGROUND HOLOGRAM HEART (CONSTANT) ---
+        const hologramMaterial = new THREE.MeshBasicMaterial({
+            color: 0xff007f,
+            wireframe: true,
+            transparent: true,
+            opacity: 0.2
+        });
+        const hologramHeart = new THREE.Mesh(geometry, hologramMaterial);
+        hologramHeart.scale.set(0.8, 0.8, 0.8);
+        hologramHeart.position.z = -8;
+        hologramHeart.rotation.x = Math.PI;
+        scene.add(hologramHeart);
+
+        // --- INTERACTIVITY ---
+        const surpriseBox = document.getElementById('surprise-box');
+        const loveNotesContainer = document.getElementById('love-notes-container');
+        
+        surpriseBox.addEventListener('click', () => {
+            if (surpriseBox.classList.contains('open')) return;
+            
+            surpriseBox.classList.add('open');
+            document.getElementById('scene-container').style.opacity = '1';
+            
+            // Make the scrollable content visible
+            setTimeout(() => {
+                loveNotesContainer.classList.add('visible');
+                // Allow scrolling after the animation
+                document.body.style.overflowY = 'auto';
+            }, 1000); // Should match transition delay
+        });
+
+        // --- ANIMATION LOOP ---
+        const clock = new THREE.Clock();
+        function animate() {
+            const elapsedTime = clock.getElapsedTime();
+
+            // Create a continuous pulsing effect for the foreground heart
+            const pulseScale = (Math.sin(elapsedTime * 0.7) + 1) * 0.1 + 0.9;
+
+            // Animate the heart mesh for local rotation and bobbing
+            heart.rotation.y = -0.3 * elapsedTime;
+            heart.position.y = 0.5 + Math.sin(elapsedTime) * 0.1;
+            
+            // Animate the group for scaling based on the pulse
+            const baseHeartScale = 0.15;
+            heartGroup.scale.set(
+                baseHeartScale * pulseScale,
+                baseHeartScale * pulseScale,
+                baseHeartScale * pulseScale
+            );
+            
+            // Animate the background hologram heart with a slow, constant rotation
+            hologramHeart.rotation.y = elapsedTime * 0.1;
+            hologramHeart.rotation.z = elapsedTime * 0.05;
+
+
+            renderer.render(scene, camera);
+            requestAnimationFrame(animate);
+        }
+        animate();
+        
+        // --- RESIZE HANDLER ---
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // Initially prevent scrolling until box is opened
+        document.body.style.overflow = 'hidden';
+
+    </script>
+</body>
+</html>
+
